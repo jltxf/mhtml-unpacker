@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MHTML 批量解包工具</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --soft: #eff6ff;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #ecfeff 100%);
+      color: var(--text);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 48px 20px 64px; }
+    .hero { text-align: center; margin-bottom: 28px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(37, 99, 235, 0.10); color: var(--primary);
+      font-size: 13px; font-weight: 600;
+    }
+    h1 { margin: 16px 0 8px; font-size: 30px; letter-spacing: -0.5px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .card-body { padding: 28px; }
+    .dropzone {
+      border: 2px dashed #c7d2fe; border-radius: 14px;
+      background: #f8faff; padding: 38px 20px; text-align: center;
+      transition: .18s ease; cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary); background: var(--soft);
+      transform: translateY(-1px);
+    }
+    .drop-icon {
+      width: 56px; height: 56px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 16px; background: #dbeafe; color: var(--primary);
+      font-size: 26px;
+    }
+    .drop-title { font-weight: 700; font-size: 16px; }
+    .drop-hint { margin-top: 6px; color: var(--muted); font-size: 13px; }
+    input[type=file] { display: none; }
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-top: 20px; flex-wrap: wrap;
+    }
+    .count { color: var(--muted); font-size: 14px; }
+    .buttons { display: flex; gap: 10px; }
+    button {
+      border: 0; border-radius: 10px; padding: 10px 18px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: .15s ease;
+    }
+    .btn-ghost { background: #f3f4f6; color: #374151; }
+    .btn-ghost:hover { background: #e5e7eb; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .file-list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; }
+    .file-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: #fff; font-size: 14px;
+    }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-meta { color: var(--muted); font-size: 12px; margin-left: 8px; }
+    .remove {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 18px; line-height: 1; padding: 2px 6px; cursor: pointer;
+    }
+    .remove:hover { color: var(--danger); }
+    .status { margin-top: 18px; font-size: 14px; min-height: 20px; }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--success); }
+    .result { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px; display: none; }
+    .result.show { display: block; }
+    .download-box {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 16px 18px; border-radius: 12px;
+      background: linear-gradient(90deg, #ecfdf5, #f0fdf4);
+      border: 1px solid #a7f3d0; flex-wrap: wrap;
+    }
+    .download-text strong { display: block; color: #065f46; }
+    .download-text span { color: #047857; font-size: 13px; }
+    .download-link {
+      display: inline-block; text-decoration: none; background: var(--success);
+      color: #fff; border-radius: 10px; padding: 10px 18px; font-weight: 700; font-size: 14px;
+    }
+    .download-link:hover { background: #047857; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: #f9fafb; }
+    .tag { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .tag.ok { background: #d1fae5; color: #065f46; }
+    .tag.fail { background: #fee2e2; color: #991b1b; }
+    .footnote { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+    @media (max-width: 640px) {
+      .wrap { padding: 28px 14px 48px; }
+      .card-body { padding: 18px; }
+      h1 { font-size: 24px; }
+      .dropzone { padding: 28px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge">● 本地运行 · 文件不经过外部服务器</div>
+      <h1>MHTML 批量解包工具</h1>
+      <p class="subtitle">把 <code>.mht / .mhtml</code> 批量拆成 <code>文件名.html + 同名资源文件夹</code>，自动修复图片、CSS、脚本等内部链接，并打包成 ZIP 下载。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="dropzone" id="dropzone">
+          <div class="drop-icon">⇪</div>
+          <div class="drop-title">拖入 MHTML 文件，或点击选择</div>
+          <div class="drop-hint">支持多选 · 单个文件最大 200MB（总量限制）</div>
+          <input type="file" id="fileInput" multiple accept=".mht,.mhtml,.mime">
+        </div>
+
+        <div class="toolbar">
+          <div class="count" id="count">尚未选择文件</div>
+          <div class="buttons">
+            <button class="btn-ghost" id="clearBtn" type="button">清空</button>
+            <button class="btn-primary" id="convertBtn" type="button" disabled>开始解包</button>
+          </div>
+        </div>
+
+        <ul class="file-list" id="fileList"></ul>
+        <div class="status" id="status"></div>
+
+        <div class="result" id="result">
+          <div class="download-box">
+            <div class="download-text">
+              <strong>解包完成</strong>
+              <span id="resultMeta"></span>
+            </div>
+            <a class="download-link" id="downloadLink" href="#">下载 ZIP 包</a>
+          </div>
+          <table id="detailTable">
+            <thead>
+              <tr><th>原文件</th><th>状态</th><th>输出目录</th><th>资源数</th><th>说明</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">输出结构：<code>文件名.html</code> + <code>文件名/…</code></div>
+  </div>
+
+  <script>
+    const input = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileList = document.getElementById('fileList');
+    const countEl = document.getElementById('count');
+    const clearBtn = document.getElementById('clearBtn');
+    const convertBtn = document.getElementById('convertBtn');
+    const statusEl = document.getElementById('status');
+    const result = document.getElementById('result');
+    const resultMeta = document.getElementById('resultMeta');
+    const downloadLink = document.getElementById('downloadLink');
+    const detailBody = document.querySelector('#detailTable tbody');
+
+    let selected = [];
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    }
+
+    function addFiles(fileListObj) {
+      const incoming = Array.from(fileListObj || []);
+      let skipped = 0;
+      for (const file of incoming) {
+        if (!/\.(mht|mhtml|mime)$/i.test(file.name)) { skipped++; continue; }
+        const key = file.name + '|' + file.size + '|' + file.lastModified;
+        if (!selected.some(f => (f.name + '|' + f.size + '|' + f.lastModified) === key)) {
+          selected.push(file);
+        }
+      }
+      render();
+      if (skipped) setStatus(`已忽略 ${skipped} 个非 MHTML 文件`, 'error');
+    }
+
+    function render() {
+      fileList.innerHTML = '';
+      selected.forEach((file, index) => {
+        const li = document.createElement('li');
+        li.className = 'file-item';
+        li.innerHTML = `
+          <div>
+            <span class="file-name">${escapeHtml(file.name)}</span>
+            <span class="file-meta">${formatSize(file.size)}</span>
+          </div>
+          <button class="remove" type="button" aria-label="移除">×</button>
+        `;
+        li.querySelector('.remove').addEventListener('click', () => {
+          selected.splice(index, 1);
+          render();
+        });
+        fileList.appendChild(li);
+      });
+      countEl.textContent = selected.length
+        ? `已选择 ${selected.length} 个文件 · 共 ${formatSize(selected.reduce((s, f) => s + f.size, 0))}`
+        : '尚未选择文件';
+      convertBtn.disabled = selected.length === 0;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function setStatus(message, type = '') {
+      statusEl.textContent = message;
+      statusEl.className = 'status ' + type;
+    }
+
+    dropzone.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.remove('dragover'); });
+    });
+    dropzone.addEventListener('drop', e => { addFiles(e.dataTransfer.files); });
+
+    clearBtn.addEventListener('click', () => {
+      selected = [];
+      render();
+      result.classList.remove('show');
+      setStatus('');
+    });
+
+    convertBtn.addEventListener('click', async () => {
+      if (!selected.length) return;
+      convertBtn.disabled = true;
+      setStatus('正在解析并打包，请稍候…');
+      result.classList.remove('show');
+
+      const formData = new FormData();
+      selected.forEach(file => formData.append('files', file, file.name));
+
+      try {
+        const response = await fetch('/api/convert', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || '转换失败');
+
+        downloadLink.href = '/api/download/' + data.token;
+        resultMeta.textContent = `共 ${data.success} 个文件成功 · 压缩包 ${formatSize(data.size)}`;
+        detailBody.innerHTML = '';
+        data.details.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${escapeHtml(item.name)}</td>
+            <td><span class="tag ${item.ok ? 'ok' : 'fail'}">${item.ok ? '成功' : '失败'}</span></td>
+            <td>${item.ok ? escapeHtml(item.folder + '/') : '—'}</td>
+            <td>${item.ok ? item.resources : '—'}</td>
+            <td>${escapeHtml(item.error || (item.ok ? 'HTML 已生成' : ''))}</td>
+          `;
+          detailBody.appendChild(tr);
+        });
+        result.classList.add('show');
+        setStatus(`完成：${data.success} 个文件已解包`, 'ok');
+      } catch (err) {
+        setStatus('转换失败：' + err.message, 'error');
+      } finally {
+        convertBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

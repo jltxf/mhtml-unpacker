@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Gradle / Android
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
