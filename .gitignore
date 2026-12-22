@@ -1,15 +1,12 @@
-# Python
-__pycache__/
-*.py[cod]
-
-# Gradle / Android
-.gradle/
-build/
-app/build/
-local.properties
-.idea/
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
 *.iml
+.idea/
 
-# OS
-.DS_Store
-Thumbs.db
+# Python / Web
+web/.venv/
+__pycache__/
+*.pyc

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MHTML解包</string>
+    <string name="app_name">HTML工具箱</string>
+    <string name="preview_label">预览 HTML 文件</string>
+    <string name="open_preview_label">预览 MHT / HTML 文件</string>
+    <string name="open_import_label">导入 MHT / HTML 文件</string>
 </resources>
