@@ -1429,6 +1429,28 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 读取当前安装包 SHA-256 前 8 位，便于确认手机上装的是哪一个构建。 */
+    private String buildTag() {
+        try {
+            java.io.InputStream in = new java.io.FileInputStream(getPackageCodePath());
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                md.update(buf, 0, n);
+            }
+            in.close();
+            byte[] digest = md.digest();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 4; i++) {
+                sb.append(String.format("%02x", digest[i] & 255));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "unknown";
+        }
+    }
+
     private void openAbout() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(1);
@@ -1450,7 +1472,7 @@ public class MainActivity extends Activity {
         TextView body = new TextView(this);
         body.setText("纯本地的 MHTML / HTML 工具箱：解包为 HTML + 同名资源文件夹、转 Markdown、沉浸式预览与图片放大、ZIP / 文件夹导出、文件管理器预览与导入两个打开方式。\n\n"
                 + "所有处理均在本机完成，不上传任何文件。\n"
-                + "版本：" + appVersion() + "（内部构建号 8）\n"
+                + "版本：" + appVersion() + "（构建 " + buildTag() + "）\n"
                 + "包名：" + getPackageName() + "\n"
                 + "最低系统：Android 5.0（API 21）\n"
                 + "项目主页：https://github.com/jltxf/mhtml-unpacker");
