@@ -1092,32 +1092,6 @@ public final class HtmlToMarkdown {
         return sb.toString();
     }
 
-    private static String fileNameBase(String str) {
-        if (str == null) {
-            return null;
-        }
-        int iIndexOf = str.indexOf(63);
-        if (iIndexOf >= 0) {
-            str = str.substring(0, iIndexOf);
-        }
-        int iIndexOf2 = str.indexOf(35);
-        if (iIndexOf2 >= 0) {
-            str = str.substring(0, iIndexOf2);
-        }
-        int iLastIndexOf = str.lastIndexOf(47);
-        if (iLastIndexOf >= 0) {
-            str = str.substring(iLastIndexOf + 1);
-        }
-        int iLastIndexOf2 = str.lastIndexOf(46);
-        if (iLastIndexOf2 > 0) {
-            str = str.substring(0, iLastIndexOf2);
-        }
-        if (str.isEmpty() || str.matches("\\d+")) {
-            return null;
-        }
-        return str;
-    }
-
     /* JADX INFO: Access modifiers changed from: private */
     public static String findDecorativeImage(Node node) {
         if (node.text) {
@@ -1191,22 +1165,13 @@ public final class HtmlToMarkdown {
         return null;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
+    /**
+     * Markdown 图片声明的固定替代文本。
+     * 统一输出 ![img](...)，不再用 alt / title / aria-label 或图片文件名（去掉扩展名的那一段）
+     * 填充方括号，避免同一份 md 中出现 ![img] 与 ![图片名] 混用的情况。
+     */
     public static String imageAlt(Node node, String str) {
-        String strTrim = node.attr("alt").trim();
-        if (!strTrim.isEmpty()) {
-            return strTrim;
-        }
-        String strTrim2 = node.attr("title").trim();
-        if (!strTrim2.isEmpty()) {
-            return strTrim2;
-        }
-        String strTrim3 = node.attr("aria-label").trim();
-        if (!strTrim3.isEmpty()) {
-            return strTrim3;
-        }
-        String strFileNameBase = fileNameBase(str);
-        return strFileNameBase != null ? strFileNameBase : "img";
+        return "img";
     }
 
     private static boolean isImageUrl(String str) {
