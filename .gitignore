@@ -10,3 +10,6 @@ android/local.properties
 web/.venv/
 __pycache__/
 *.pyc
+
+# WorkBuddy media metadata (not an Android resource)
+*.miora

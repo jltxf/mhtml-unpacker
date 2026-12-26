@@ -1403,9 +1403,76 @@ public class MainActivity extends Activity {
         c5.addView(settingsButton("重新申请文件权限", false, new MainActivity$$ExternalSyntheticLambda41(this)), matchWidthMargin(8, 0));
         root.addView(c5);
 
+        LinearLayout c6 = settingsCard("关于");
+        TextView aboutLine = settingsCaption("HTML工具箱 v" + appVersion() + " · 纯本地处理，不上传文件");
+        aboutLine.setTextSize(12.0f);
+        aboutLine.setTextColor(Color.parseColor("#6B7280"));
+        c6.addView(aboutLine);
+        c6.addView(settingsButton("关于本应用", false, new View.OnClickListener() {
+            @Override // android.view.View.OnClickListener
+            public void onClick(View v) {
+                MainActivity.this.openAbout();
+            }
+        }), matchWidthMargin(8, 0));
+        root.addView(c6);
+
         sv.addView(root);
         applyPressAnimation(root);
         new AlertDialog.Builder(this).setTitle("设置").setView(sv).setPositiveButton("关闭", (DialogInterface.OnClickListener) null).show();
+    }
+
+    private String appVersion() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "1.0";
+        }
+    }
+
+    private void openAbout() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(1);
+        box.setPadding(dp(20), dp(18), dp(20), dp(8));
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.mipmap.ic_launcher);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(64), dp(64));
+        iconLp.gravity = 17;
+        iconLp.bottomMargin = dp(8);
+        icon.setLayoutParams(iconLp);
+        box.addView(icon);
+        TextView title = new TextView(this);
+        title.setText("HTML工具箱  v" + appVersion());
+        title.setTextSize(18.0f);
+        title.setTextColor(Color.parseColor("#1F2937"));
+        title.setTypeface(null, 1);
+        title.setGravity(17);
+        box.addView(title);
+        TextView body = new TextView(this);
+        body.setText("纯本地的 MHTML / HTML 工具箱：解包为 HTML + 同名资源文件夹、转 Markdown、沉浸式预览与图片放大、ZIP / 文件夹导出、文件管理器预览与导入两个打开方式。\n\n"
+                + "所有处理均在本机完成，不上传任何文件。\n"
+                + "版本：" + appVersion() + "（内部构建号 8）\n"
+                + "包名：" + getPackageName() + "\n"
+                + "最低系统：Android 5.0（API 21）\n"
+                + "项目主页：https://github.com/jltxf/mhtml-unpacker");
+        body.setTextSize(13.0f);
+        body.setTextColor(Color.parseColor("#4B5563"));
+        body.setLineSpacing(dp(2), 1.0f);
+        body.setPadding(0, dp(12), 0, dp(8));
+        box.addView(body);
+        box.addView(settingsButton("打开项目主页（GitHub）", true, new View.OnClickListener() {
+            @Override // android.view.View.OnClickListener
+            public void onClick(View v) {
+                try {
+                    MainActivity.this.startActivity(new Intent("android.intent.action.VIEW", Uri.parse("https://github.com/jltxf/mhtml-unpacker")));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "无法打开浏览器", 0).show();
+                }
+            }
+        }), matchWidth());
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        applyPressAnimation(box);
+        new AlertDialog.Builder(this).setTitle("关于").setView(sv).setPositiveButton("关闭", (DialogInterface.OnClickListener) null).show();
     }
 
     private void postFailure(Throwable th) {
