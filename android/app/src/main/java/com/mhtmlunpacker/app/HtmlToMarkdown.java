@@ -492,7 +492,7 @@ public final class HtmlToMarkdown {
                     if (!strPickPictureSrc.isEmpty()) {
                         String strResolveUrl = HtmlToMarkdown.resolveUrl(this.baseUrl, strPickPictureSrc);
                         Node nodeFindImg = HtmlToMarkdown.findImg(node);
-                        strImageAlt = nodeFindImg != null ? HtmlToMarkdown.imageAlt(nodeFindImg, strPickPictureSrc) : "img";
+                        strImageAlt = nodeFindImg != null ? HtmlToMarkdown.imageAlt(nodeFindImg, strPickPictureSrc) : HtmlToMarkdown.imageTag(strPickPictureSrc);
                         String strTrim2 = nodeFindImg != null ? nodeFindImg.attr("title").trim() : "";
                         StringBuilder sb3 = this.out;
                         sb3.append("![");
@@ -519,7 +519,7 @@ public final class HtmlToMarkdown {
                         String strFindDecorativeImage2 = HtmlToMarkdown.findDecorativeImage(node);
                         if (strFindDecorativeImage2 != null) {
                             Node nodeFindDecorativeImgNode = HtmlToMarkdown.findDecorativeImgNode(node);
-                            strImageAlt = nodeFindDecorativeImgNode != null ? HtmlToMarkdown.imageAlt(nodeFindDecorativeImgNode, strFindDecorativeImage2) : "img";
+                            strImageAlt = nodeFindDecorativeImgNode != null ? HtmlToMarkdown.imageAlt(nodeFindDecorativeImgNode, strFindDecorativeImage2) : HtmlToMarkdown.imageTag(strFindDecorativeImage2);
                             StringBuilder sb5 = this.out;
                             sb5.append("![");
                             sb5.append(strImageAlt);
@@ -697,7 +697,7 @@ public final class HtmlToMarkdown {
                     }
                     String strResolveUrl = HtmlToMarkdown.resolveUrl(this.baseUrl, strPickPictureSrc);
                     Node nodeFindImg = HtmlToMarkdown.findImg(node);
-                    return "![" + (nodeFindImg != null ? HtmlToMarkdown.imageAlt(nodeFindImg, strPickPictureSrc) : "img") + "](" + strResolveUrl + ")";
+                    return "![" + (nodeFindImg != null ? HtmlToMarkdown.imageAlt(nodeFindImg, strPickPictureSrc) : HtmlToMarkdown.imageTag(strPickPictureSrc)) + "](" + strResolveUrl + ")";
                 case "a":
                     String strTrim3 = inline(node.children).trim();
                     String strTrim4 = node.attr("href").trim();
@@ -706,7 +706,7 @@ public final class HtmlToMarkdown {
                         String strFindDecorativeImage = HtmlToMarkdown.findDecorativeImage(node);
                         if (strFindDecorativeImage != null) {
                             Node nodeFindDecorativeImgNode = HtmlToMarkdown.findDecorativeImgNode(node);
-                            return "![" + (nodeFindDecorativeImgNode != null ? HtmlToMarkdown.imageAlt(nodeFindDecorativeImgNode, strFindDecorativeImage) : "img") + "](" + HtmlToMarkdown.resolveUrl(this.baseUrl, strFindDecorativeImage) + ")";
+                            return "![" + (nodeFindDecorativeImgNode != null ? HtmlToMarkdown.imageAlt(nodeFindDecorativeImgNode, strFindDecorativeImage) : HtmlToMarkdown.imageTag(strFindDecorativeImage)) + "](" + HtmlToMarkdown.resolveUrl(this.baseUrl, strFindDecorativeImage) + ")";
                         }
                         strTrim3 = strTrim4;
                     }
@@ -1166,12 +1166,38 @@ public final class HtmlToMarkdown {
     }
 
     /**
-     * Markdown 图片声明的固定替代文本。
-     * 统一输出 ![img](...)，不再用 alt / title / aria-label 或图片文件名（去掉扩展名的那一段）
-     * 填充方括号，避免同一份 md 中出现 ![img] 与 ![图片名] 混用的情况。
+     * Markdown 图片语法 ![标签](地址) 中的固定标签，按资源类型区分。
+     * GIF 动图写 ![gif](...)，其余图片（png / webp / jpg / svg / bmp / avif / ico…）写 ![img](...)。
+     * 不使用 alt / title / aria-label 或图片文件名（去掉扩展名的那一段）填充方括号，
+     * 避免同一份 md 里出现 ![图片名] 这类不一致的声明。
      */
     public static String imageAlt(Node node, String str) {
-        return "img";
+        return imageTag(str);
+    }
+
+    /** 找不到 img 节点时的兜底标签，同样按资源地址判类型。 */
+    private static String imageTag(String str) {
+        return isGif(str) ? "gif" : "img";
+    }
+
+    /** GIF 判定：扩展名（忽略查询串与片段）或 data:image/gif; 内联图片。 */
+    private static boolean isGif(String str) {
+        if (str == null) {
+            return false;
+        }
+        String lowerCase = str.toLowerCase(Locale.ROOT);
+        if (lowerCase.startsWith("data:image/gif;")) {
+            return true;
+        }
+        int iIndexOf = lowerCase.indexOf(63);
+        if (iIndexOf >= 0) {
+            lowerCase = lowerCase.substring(0, iIndexOf);
+        }
+        int iIndexOf2 = lowerCase.indexOf(35);
+        if (iIndexOf2 >= 0) {
+            lowerCase = lowerCase.substring(0, iIndexOf2);
+        }
+        return lowerCase.endsWith(".gif");
     }
 
     private static boolean isImageUrl(String str) {
