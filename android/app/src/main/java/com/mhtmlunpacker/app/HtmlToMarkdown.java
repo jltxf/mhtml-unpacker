@@ -1192,8 +1192,11 @@ public final class HtmlToMarkdown {
         int q = lower.indexOf('?');
         String path = q >= 0 ? lower.substring(0, q) : lower;
         String query = q >= 0 ? lower.substring(q + 1) : "";
+        // 文件名本身可能含 #（如「妹妹日记#3/bQDIU.gif」），不能一概按 # 截断；
+        // 仅当 # 出现在 .gif 之后时才视为 URL 片段。
         int h = path.indexOf('#');
-        if (h >= 0) {
+        int gifInPath = path.indexOf(".gif");
+        if (h >= 0 && (gifInPath < 0 || h > gifInPath)) {
             path = path.substring(0, h);
         }
         if (path.contains("image/gif") || path.endsWith(".gif")) {
