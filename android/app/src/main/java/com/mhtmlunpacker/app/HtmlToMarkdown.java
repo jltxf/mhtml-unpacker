@@ -1167,7 +1167,7 @@ public final class HtmlToMarkdown {
 
     /**
      * Markdown 图片语法 ![标签](地址) 中的固定标签，按资源类型区分。
-     * GIF 动图写 ![gif](...)，其余图片（png / webp / jpg / svg / bmp / avif / ico…）写 ![img](...)。
+     * GIF 动图写 ![gif image](...)，其余图片（png / webp / jpg / svg / bmp / avif / ico…）写 ![img](...)。
      * 不使用 alt / title / aria-label 或图片文件名（去掉扩展名的那一段）填充方括号，
      * 避免同一份 md 里出现 ![图片名] 这类不一致的声明。
      */
@@ -1177,27 +1177,43 @@ public final class HtmlToMarkdown {
 
     /** 找不到 img 节点时的兜底标签，同样按资源地址判类型。 */
     private static String imageTag(String str) {
-        return isGif(str) ? "gif" : "img";
+        return isGif(str) ? "gif image" : "img";
     }
 
-    /** GIF 判定：扩展名（忽略查询串与片段）或 data:image/gif; 内联图片。 */
+    /** GIF 判定：扩展名、data:image/gif 内联图、CDN 后缀、格式参数或路径中的 image/gif。 */
     private static boolean isGif(String str) {
         if (str == null) {
             return false;
         }
-        String lowerCase = str.toLowerCase(Locale.ROOT);
-        if (lowerCase.startsWith("data:image/gif;")) {
+        String lower = str.toLowerCase(Locale.ROOT).replace("%2f", "/").replace("%2e", ".");
+        if (lower.startsWith("data:image/gif;") || lower.startsWith("data:image/gif,")) {
             return true;
         }
-        int iIndexOf = lowerCase.indexOf(63);
-        if (iIndexOf >= 0) {
-            lowerCase = lowerCase.substring(0, iIndexOf);
+        int q = lower.indexOf('?');
+        String path = q >= 0 ? lower.substring(0, q) : lower;
+        String query = q >= 0 ? lower.substring(q + 1) : "";
+        int h = path.indexOf('#');
+        if (h >= 0) {
+            path = path.substring(0, h);
         }
-        int iIndexOf2 = lowerCase.indexOf(35);
-        if (iIndexOf2 >= 0) {
-            lowerCase = lowerCase.substring(0, iIndexOf2);
+        if (path.contains("image/gif") || path.endsWith(".gif")) {
+            return true;
         }
-        return lowerCase.endsWith(".gif");
+        int idx = path.indexOf(".gif");
+        while (idx >= 0) {
+            int end = idx + 4;
+            if (end == path.length() || !Character.isLetterOrDigit(path.charAt(end))) {
+                return true;
+            }
+            idx = path.indexOf(".gif", end);
+        }
+        for (String token : query.split("&")) {
+            if (token.equals("format=gif") || token.equals("fm=gif") || token.equals("type=gif")
+                    || token.equals("mime=gif") || token.equals("ext=gif") || token.equals("output=gif")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isImageUrl(String str) {
